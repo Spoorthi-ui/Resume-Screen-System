@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Manage Jobs{% endblock %}
+{% block page_title %}Manage Jobs{% endblock %}
+{% block content %}
+<div class="actions-row" style="margin-bottom:1rem;">
+  <a href="{% url 'create_job' %}" class="btn btn-primary">+ Create Job</a>
+  <a href="?status=active" class="btn btn-outline btn-sm">Active</a>
+  <a href="?status=inactive" class="btn btn-outline btn-sm">Inactive</a>
+  <a href="{% url 'manage_jobs' %}" class="btn btn-outline btn-sm">All</a>
+</div>
+<div class="card">
+  <div class="card-body" style="padding:0;">
+    {% if jobs %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Title</th><th>Department</th><th>Status</th><th>Candidates</th><th>Posted</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for job in jobs %}
+          <tr>
+            <td><a href="{% url 'job_detail' job.pk %}"><strong>{{ job.title }}</strong></a></td>
+            <td>{{ job.department|default:"—" }}</td>
+            <td><span class="badge badge-{% if job.status == 'active' %}success{% else %}secondary{% endif %}">{{ job.get_status_display }}</span></td>
+            <td>{{ job.cand_count }}</td>
+            <td>{{ job.created_at|date:"M d, Y" }}</td>
+            <td class="actions-row">
+              <a href="{% url 'job_detail' job.pk %}" class="btn btn-sm btn-outline">View</a>
+              <a href="{% url 'edit_job' job.pk %}" class="btn btn-sm btn-outline">Edit</a>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">No jobs found. <a href="{% url 'create_job' %}">Create your first job</a></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

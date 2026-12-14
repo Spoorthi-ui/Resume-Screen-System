@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}{{ candidate.name }}{% endblock %}
+{% block page_title %}{{ candidate.name }}{% endblock %}
+{% block content %}
+<div class="actions-row" style="margin-bottom:1rem;">
+  <a href="{% url 'edit_candidate' candidate.pk %}" class="btn btn-outline">Edit Info</a>
+  {% if candidate.resume_file %}<a href="{% url 'download_resume' candidate.pk %}" class="btn btn-outline">Download Resume</a>{% endif %}
+  <a href="{% url 'screening_results' candidate.pk %}" class="btn btn-secondary">AI Screening</a>
+  <a href="{% url 'schedule_interview' %}?candidate={{ candidate.pk }}" class="btn btn-primary">Schedule Interview</a>
+  <form method="post" action="{% url 'delete_candidate' candidate.pk %}" style="display:inline;" onsubmit="return confirm('Delete candidate?');">
+    {% csrf_token %}<button type="submit" class="btn btn-danger btn-sm">Delete</button>
+  </form>
+</div>
+
+<div class="grid-2">
+  <div>
+    <div class="card" style="margin-bottom:1.25rem;">
+      <div class="card-header">Candidate Information</div>
+      <div class="card-body">
+        <p><strong>Email:</strong> {{ candidate.email|default:"Not Available" }}</p>
+        <p><strong>Phone:</strong> {{ candidate.phone|default:"Not Available" }}</p>
+        <p><strong>Location:</strong> {{ candidate.location|default:"Not Available" }}</p>
+        <p><strong>Job:</strong> {% if candidate.job %}<a href="{% url 'job_detail' candidate.job.pk %}">{{ candidate.job.title }}</a>{% else %}—{% endif %}</p>
+        <p><strong>Experience:</strong> {{ candidate.experience_years|default:"Not Available" }} years</p>
+        <p><strong>Status:</strong> <span class="badge badge-{{ candidate.get_status_display_class }}">{{ candidate.get_status_display }}</span></p>
+        <p><strong>Applied:</strong> {{ candidate.application_date }}</p>
+        <h4 style="margin-top:1rem;">Skills</h4>
+        <div>{% for s in candidate.get_skills_list %}<span class="tag">{{ s }}</span>{% empty %}Not Available{% endfor %}</div>
+        {% if candidate.education %}
+        <h4 style="margin-top:.75rem;">Education</h4>
+        <p style="white-space:pre-wrap;font-size:.9rem;">{{ candidate.education }}</p>
+        {% endif %}
+        {% if candidate.work_experience %}
+        <h4 style="margin-top:.75rem;">Work Experience</h4>
+        <p style="white-space:pre-wrap;font-size:.9rem;">{{ candidate.work_experience }}</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:1.25rem;">
+      <div class="card-header">Update Status</div>
+      <div class="card-body">
+        <form method="post" action="{% url 'update_status' candidate.pk %}">
+          {% csrf_token %}
+          <div class="form-group">{{ status_form.status }}</div>
+          <div class="form-group">{{ status_form.notes }}</div>
+          <button type="submit" class="btn btn-primary btn-sm">Update Status</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">Recruiter Notes</div>
+      <div class="card-body">
+        <form method="post" action="{% url 'add_note' candidate.pk %}" style="margin-bottom:1rem;">
+          {% csrf_token %}
+          {{ note_form.note }}
+          <button type="submit" class="btn btn-sm btn-primary" style="margin-top:.5rem;">Add Note</button>
+        </form>
+        {% for n in notes %}
+        <div style="border-bottom:1px solid #e2e8f0;padding:.5rem 0;">
+          <small style="color:#718096;">{{ n.recruiter.username }} · {{ n.created_at }}</small>
+          <p>{{ n.note }}</p>
+        </div>
+        {% empty %}<p style="color:#718096;">No notes yet.</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card" style="margin-bottom:1.25rem;">
+      <div class="card-header">Scores</div>
+      <div class="card-body">
+        <div class="grid-2">
+          <div style="text-align:center;">
+            <div class="score-circle" style="margin:0 auto;border-color:{% if candidate.ats_score and candidate.ats_score >= 80 %}#38a169{% elif candidate.ats_score and candidate.ats_score >= 60 %}#d69e2e{% else %}#e53e3e{% endif %};color:{% if candidate.ats_score and candidate.ats_score >= 80 %}#38a169{% elif candidate.ats_score and candidate.ats_score >= 60 %}#d69e2e{% else %}#e53e3e{% endif %};">
+              {{ candidate.ats_score|default:"—" }}
+            </div>
+            <div class="progress-ring-label">ATS Score</div>
+          </div>
+          <div style="text-align:center;">
+            <div class="score-circle" style="margin:0 auto;border-color:#6b46c1;color:#6b46c1;">
+              {{ candidate.job_match_score|default:"—" }}
+            </div>
+            <div class="progress-ring-label">Job Match</div>
+          </div>
+        </div>
+        {% if screening %}
+        <hr style="margin:1rem 0;border:none;border-top:1px solid #e2e8f0;">
+        <p><strong>Semantic Similarity:</strong> {{ screening.semantic_similarity }}%</p>
+        <p><strong>Required Skills:</strong> {{ screening.required_skills_score }}%</p>
+        <p><strong>AI Summary:</strong></p>
+        <p style="font-size:.9rem;">{{ screening.ai_summary }}</p>
+        {% if screening.matched_skills %}
+        <p style="margin-top:.5rem;"><strong>Matched:</strong></p>
+        <div>{% for s in screening.matched_skills.split %}<span class="tag match">{{ s }}</span>{% endfor %}</div>
+        {% endif %}
+        {% if screening.missing_required_skills %}
+        <p style="margin-top:.5rem;"><strong>Missing Required:</strong></p>
+        <div>{% for s in screening.missing_required_skills.split %}<span class="tag missing">{{ s }}</span>{% endfor %}</div>
+        {% endif %}
+        {% endif %}
+      </div>
+    </div>
+
+    {% if ats %}
+    <div class="card" style="margin-bottom:1.25rem;">
+      <div class="card-header">ATS Analysis</div>
+      <div class="card-body" style="font-size:.9rem;">
+        <p>Structure: {{ ats.structure_score }} · Sections: {{ ats.section_score }} · Readability: {{ ats.readability_score }}</p>
+        <p>Contact: {{ ats.contact_score }} · Keywords: {{ ats.keyword_score }}</p>
+        {% if ats.strengths %}<p><strong>Strengths:</strong><br>{{ ats.strengths|linebreaksbr }}</p>{% endif %}
+        {% if ats.improvements %}<p><strong>Improvements:</strong><br>{{ ats.improvements|linebreaksbr }}</p>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="card">
+      <div class="card-header">Status History</div>
+      <div class="card-body" style="font-size:.85rem;">
+        {% for h in history %}
+        <p>{{ h.changed_at|date:"M d, H:i" }} — <strong>{{ h.previous_status|default:"—" }}</strong> → <strong>{{ h.new_status }}</strong>
+          {% if h.changed_by %} ({{ h.changed_by.username }}){% endif %}
+        </p>
+        {% empty %}<p style="color:#718096;">No history.</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

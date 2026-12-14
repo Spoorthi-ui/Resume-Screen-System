@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}ATS Resume Checker{% endblock %}
+{% block page_title %}AI-Powered ATS Resume Checker{% endblock %}
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">Upload Resume</div>
+    <div class="card-body">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-group">
+          <label class="form-label">Resume File (PDF / DOCX)</label>
+          {{ form.resume }}
+          <div class="form-text">{{ form.resume.help_text }}</div>
+        </div>
+        <hr style="margin:1.25rem 0;border:none;border-top:1px solid #e2e8f0;">
+        <p style="font-size:.85rem;color:#718096;margin-bottom:1rem;">Optional: Provide a job description to also compute a <strong>Job Match Score</strong> (separate from ATS score).</p>
+        <div class="form-group">
+          <label class="form-label">Job Title</label>
+          {{ form.job_title }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Job Description</label>
+          {{ form.job_description }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Required Skills</label>
+          {{ form.required_skills }}
+        </div>
+        <button type="submit" class="btn btn-primary">Analyze Resume</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">How ATS Scoring Works</div>
+    <div class="card-body" style="font-size:.9rem;">
+      <p style="margin-bottom:.75rem;">The ATS Compatibility Score (0–100) is calculated from five categories:</p>
+      <ul style="padding-left:1.25rem;margin-bottom:1rem;">
+        <li><strong>Structure &amp; Formatting</strong> — 25 pts</li>
+        <li><strong>Important Sections</strong> — 25 pts</li>
+        <li><strong>Readability / Parsing</strong> — 20 pts</li>
+        <li><strong>Contact Information</strong> — 10 pts</li>
+        <li><strong>Keywords &amp; Content</strong> — 20 pts</li>
+      </ul>
+      <p><strong>80–100:</strong> Strong · <strong>60–79:</strong> Moderate · <strong>&lt;60:</strong> Needs Improvement</p>
+      <div class="disclaimer" style="margin-top:1rem;">
+        Scores are estimated using transparent rules. Different ATS platforms parse resumes differently — this is guidance, not a guarantee.
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if result %}
+<div class="card" style="margin-top:1.5rem;">
+  <div class="card-header">
+    Analysis Results
+    <a href="{% url 'ats_result' result.check_id %}" class="btn btn-sm btn-outline">Full Report</a>
+  </div>
+  <div class="card-body">
+    <div class="grid-3" style="margin-bottom:1.5rem;">
+      <div style="text-align:center;">
+        <div class="score-circle" style="border-color:{% if result.analysis.overall_score >= 80 %}#38a169{% elif result.analysis.overall_score >= 60 %}#d69e2e{% else %}#e53e3e{% endif %};margin:0 auto;color:{% if result.analysis.overall_score >= 80 %}#38a169{% elif result.analysis.overall_score >= 60 %}#d69e2e{% else %}#e53e3e{% endif %};">
+          {{ result.analysis.overall_score }}
+        </div>
+        <div class="progress-ring-label">ATS Score<br><strong>{{ result.analysis.score_label }}</strong></div>
+      </div>
+      {% if result.job_match %}
+      <div style="text-align:center;">
+        <div class="score-circle" style="border-color:#6b46c1;margin:0 auto;color:#6b46c1;">
+          {{ result.job_match.overall_match_score }}
+        </div>
+        <div class="progress-ring-label">Job Match Score<br><strong>{{ result.job_match.match_label }}</strong></div>
+      </div>
+      {% endif %}
+      <div>
+        <p><strong>Name:</strong> {{ result.analysis.extracted_name }}</p>
+        <p><strong>Email:</strong> {{ result.analysis.extracted_email }}</p>
+        <p><strong>Phone:</strong> {{ result.analysis.extracted_phone }}</p>
+      </div>
+    </div>
+
+    <h4 style="margin-bottom:.75rem;">Sub-scores</h4>
+    {% for label, val in "Structure,|structure_score;Sections,|section_score;Readability,|readability_score;Contact,|contact_score;Keywords,|keyword_score"|make_list %}
+    {% endfor %}
+    <p>Structure / Formatting: <strong>{{ result.analysis.structure_score }}</strong></p>
+    <div class="score-bar"><div class="score-bar-fill accent" style="width:{{ result.analysis.structure_score }}%"></div></div>
+    <p style="margin-top:.5rem;">Sections: <strong>{{ result.analysis.section_score }}</strong></p>
+    <div class="score-bar"><div class="score-bar-fill info" style="width:{{ result.analysis.section_score }}%"></div></div>
+    <p style="margin-top:.5rem;">Readability: <strong>{{ result.analysis.readability_score }}</strong></p>
+    <div class="score-bar"><div class="score-bar-fill success" style="width:{{ result.analysis.readability_score }}%"></div></div>
+    <p style="margin-top:.5rem;">Contact: <strong>{{ result.analysis.contact_score }}</strong></p>
+    <div class="score-bar"><div class="score-bar-fill warning" style="width:{{ result.analysis.contact_score }}%"></div></div>
+    <p style="margin-top:.5rem;">Keywords: <strong>{{ result.analysis.keyword_score }}</strong></p>
+    <div class="score-bar"><div class="score-bar-fill accent" style="width:{{ result.analysis.keyword_score }}%"></div></div>
+
+    <div class="grid-2" style="margin-top:1.5rem;">
+      <div>
+        <h4>Strengths</h4>
+        <ul>{% for s in result.analysis.strengths %}<li>{{ s }}</li>{% empty %}<li>None noted</li>{% endfor %}</ul>
+      </div>
+      <div>
+        <h4>Improvements</h4>
+        <ul>{% for s in result.analysis.improvements %}<li>{{ s }}</li>{% empty %}<li>None noted</li>{% endfor %}</ul>
+      </div>
+    </div>
+    <h4 style="margin-top:1rem;">Recommendations</h4>
+    <ul>{% for r in result.analysis.recommendations %}<li>{{ r }}</li>{% endfor %}</ul>
+    <div class="disclaimer">{{ result.analysis.disclaimer }}</div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Reports & Analytics{% endblock %}
+{% block page_title %}Reports &amp; Analytics{% endblock %}
+{% block content %}
+<div class="stat-grid">
+  <div class="stat-card"><div class="label">Jobs Posted</div><div class="value">{{ stats.total_jobs }}</div></div>
+  <div class="stat-card"><div class="label">Applications</div><div class="value">{{ stats.total_applications }}</div></div>
+  <div class="stat-card"><div class="label">Screened</div><div class="value accent">{{ stats.screened }}</div></div>
+  <div class="stat-card"><div class="label">Shortlisted</div><div class="value success">{{ stats.shortlisted }}</div></div>
+  <div class="stat-card"><div class="label">Interviews</div><div class="value warning">{{ stats.interviews }}</div></div>
+  <div class="stat-card"><div class="label">Selected</div><div class="value success">{{ stats.selected }}</div></div>
+  <div class="stat-card"><div class="label">Rejected</div><div class="value danger">{{ stats.rejected }}</div></div>
+</div>
+
+<div class="actions-row" style="margin-bottom:1.25rem;">
+  <a href="{% url 'export_csv' %}" class="btn btn-primary">Export Candidates CSV</a>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">Job-wise Candidate Distribution</div>
+    <div class="card-body">
+      {% for j in job_dist %}
+      <p style="display:flex;justify-content:space-between;"><span>{{ j.job__title }}</span><strong>{{ j.count }}</strong></p>
+      {% empty %}<p class="empty-state">No data</p>{% endfor %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">Pipeline Status</div>
+    <div class="card-body">
+      {% for s in status_dist %}
+      <p style="display:flex;justify-content:space-between;"><span>{{ s.status|title }}</span><strong>{{ s.count }}</strong></p>
+      {% empty %}<p class="empty-state">No data</p>{% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-top:1.25rem;">
+  <div class="card">
+    <div class="card-header">Job Match Score Distribution</div>
+    <div class="card-body">
+      <p>Strong (≥80): {{ match_dist.strong }}</p>
+      <div class="score-bar"><div class="score-bar-fill success" style="width:{% if stats.total_applications %}{% widthratio match_dist.strong stats.total_applications 100 %}{% else %}0{% endif %}%"></div></div>
+      <p style="margin-top:.5rem;">Moderate (60–79): {{ match_dist.moderate }}</p>
+      <div class="score-bar"><div class="score-bar-fill warning" style="width:{% if stats.total_applications %}{% widthratio match_dist.moderate stats.total_applications 100 %}{% else %}0{% endif %}%"></div></div>
+      <p style="margin-top:.5rem;">Low (&lt;60): {{ match_dist.low }}</p>
+      <div class="score-bar"><div class="score-bar-fill danger" style="width:{% if stats.total_applications %}{% widthratio match_dist.low stats.total_applications 100 %}{% else %}0{% endif %}%"></div></div>
+      <p style="margin-top:.5rem;">Unscored: {{ match_dist.unscored }}</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">ATS Score Distribution</div>
+    <div class="card-body">
+      <p>Strong (≥80): {{ ats_dist.strong }}</p>
+      <div class="score-bar"><div class="score-bar-fill success" style="width:{% if stats.total_applications %}{% widthratio ats_dist.strong stats.total_applications 100 %}{% else %}0{% endif %}%"></div></div>
+      <p style="margin-top:.5rem;">Moderate (60–79): {{ ats_dist.moderate }}</p>
+      <div class="score-bar"><div class="score-bar-fill warning" style="width:{% if stats.total_applications %}{% widthratio ats_dist.moderate stats.total_applications 100 %}{% else %}0{% endif %}%"></div></div>
+      <p style="margin-top:.5rem;">Low (&lt;60): {{ ats_dist.low }}</p>
+      <div class="score-bar"><div class="score-bar-fill danger" style="width:{% if stats.total_applications %}{% widthratio ats_dist.low stats.total_applications 100 %}{% else %}0{% endif %}%"></div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

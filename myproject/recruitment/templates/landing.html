@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}ATS RecruitAI — AI-Powered Recruitment Platform{% endblock %}
+{% block public_content %}
+<div class="landing-hero">
+  <nav class="landing-nav">
+    <div class="logo">⚡ ATS Recruit<span>AI</span></div>
+    <div>
+      <a href="{% url 'login' %}" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.4);margin-right:.5rem;">Login</a>
+      <a href="{% url 'register' %}" class="btn btn-primary">Get Started</a>
+    </div>
+  </nav>
+  <div class="hero-content">
+    <div>
+      <h1>AI-Powered ATS Resume Checker<br>&amp; HR Recruitment System</h1>
+      <p>Analyze resumes for ATS compatibility, match candidates to job descriptions with semantic AI, and manage your entire recruitment pipeline in one modern platform.</p>
+      <div class="hero-actions">
+        <a href="{% url 'register' %}" class="btn btn-primary btn-lg">Start Free</a>
+        <a href="{% url 'login' %}" class="btn btn-outline btn-lg" style="color:#fff;border-color:rgba(255,255,255,.5);">Login</a>
+      </div>
+    </div>
+  </div>
+</div>
+<section class="feature-grid">
+  <div class="feature-card">
+    <div style="font-size:2rem;">📄</div>
+    <h3>ATS Compatibility Scoring</h3>
+    <p>Rule-based analysis of structure, formatting, sections, contact info and keywords — transparent scores from 0–100.</p>
+  </div>
+  <div class="feature-card">
+    <div style="font-size:2rem;">🧠</div>
+    <h3>Semantic Job Matching</h3>
+    <p>Uses Sentence Transformers (all-MiniLM-L6-v2) for meaning-based similarity between resumes and job descriptions.</p>
+  </div>
+  <div class="feature-card">
+    <div style="font-size:2rem;">👥</div>
+    <h3>Candidate Pipeline</h3>
+    <p>Upload resumes, rank candidates, shortlist, schedule interviews and track status — full HR workflow.</p>
+  </div>
+  <div class="feature-card">
+    <div style="font-size:2rem;">📊</div>
+    <h3>Analytics &amp; Reports</h3>
+    <p>Dashboard metrics, score distributions, job-wise stats and CSV export for recruiters.</p>
+  </div>
+</section>
+<footer style="text-align:center;padding:1.5rem;background:#1a202c;color:#a0aec0;font-size:.85rem;">
+  ATS RecruitAI — Portfolio Project · Built with Django &amp; Python AI
+</footer>
+{% endblock %}

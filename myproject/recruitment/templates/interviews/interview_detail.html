@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Interview Details{% endblock %}
+{% block page_title %}Interview — {{ interview.candidate.name }}{% endblock %}
+{% block content %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">Interview Info</div>
+    <div class="card-body">
+      <p><strong>Candidate:</strong> <a href="{% url 'candidate_profile' interview.candidate.pk %}">{{ interview.candidate.name }}</a></p>
+      <p><strong>Job:</strong> {{ interview.job.title|default:"—" }}</p>
+      <p><strong>Date:</strong> {{ interview.interview_date }} at {{ interview.interview_time }}</p>
+      <p><strong>Type:</strong> {{ interview.get_interview_type_display }}</p>
+      <p><strong>Interviewer:</strong> {{ interview.interviewer_name|default:"—" }}</p>
+      <p><strong>Email:</strong> {{ interview.interviewer_email|default:"—" }}</p>
+      <p><strong>Location / Link:</strong> {{ interview.location_or_link|default:"—" }}</p>
+      <p><strong>Status:</strong> {{ interview.get_status_display }}</p>
+      {% if interview.notes %}<p><strong>Notes:</strong> {{ interview.notes }}</p>{% endif %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">Feedback &amp; Update</div>
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          {{ form.status }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Feedback</label>
+          {{ form.feedback }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Rating (1–5)</label>
+          {{ form.rating }}
+        </div>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

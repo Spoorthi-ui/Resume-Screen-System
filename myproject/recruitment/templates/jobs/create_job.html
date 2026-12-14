@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="card" style="max-width:800px;">
+  <div class="card-header">{{ title }}</div>
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Job Title *</label>
+        {{ form.title }}
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Department</label>
+          {{ form.department }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Location</label>
+          {{ form.location }}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Job Description *</label>
+        {{ form.description }}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Required Skills * (comma-separated)</label>
+        {{ form.required_skills }}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Preferred Skills (comma-separated)</label>
+        {{ form.preferred_skills }}
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Min Experience (years)</label>
+          {{ form.min_experience }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Max Experience (years)</label>
+          {{ form.max_experience }}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Required Education</label>
+        {{ form.required_education }}
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Employment Type</label>
+          {{ form.employment_type }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Vacancies</label>
+          {{ form.vacancies }}
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          {{ form.status }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Application Deadline</label>
+          {{ form.application_deadline }}
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">Save Job</button>
+      <a href="{% url 'manage_jobs' %}" class="btn btn-outline">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

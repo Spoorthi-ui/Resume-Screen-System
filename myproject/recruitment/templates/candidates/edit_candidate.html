@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ candidate.name }}{% endblock %}
+{% block page_title %}Edit Candidate{% endblock %}
+{% block content %}
+<div class="card" style="max-width:700px;">
+  <div class="card-header">Edit {{ candidate.name }}</div>
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+      <div class="form-group">
+        <label class="form-label">{{ field.label }}</label>
+        {{ field }}
+      </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary">Save</button>
+      <a href="{% url 'candidate_profile' candidate.pk %}" class="btn btn-outline">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

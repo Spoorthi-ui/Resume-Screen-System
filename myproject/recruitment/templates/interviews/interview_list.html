@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Interviews{% endblock %}
+{% block page_title %}Interview Management{% endblock %}
+{% block content %}
+<div class="actions-row" style="margin-bottom:1rem;">
+  <a href="{% url 'schedule_interview' %}" class="btn btn-primary">+ Schedule Interview</a>
+  <a href="?status=scheduled" class="btn btn-outline btn-sm">Scheduled</a>
+  <a href="?status=completed" class="btn btn-outline btn-sm">Completed</a>
+  <a href="{% url 'interview_list' %}" class="btn btn-outline btn-sm">All</a>
+</div>
+<div class="card">
+  <div class="card-body" style="padding:0;">
+    {% if interviews %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Candidate</th><th>Job</th><th>Date</th><th>Time</th><th>Type</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+        {% for i in interviews %}
+          <tr>
+            <td><a href="{% url 'candidate_profile' i.candidate.pk %}">{{ i.candidate.name }}</a></td>
+            <td>{{ i.job.title|default:"—" }}</td>
+            <td>{{ i.interview_date }}</td>
+            <td>{{ i.interview_time }}</td>
+            <td>{{ i.get_interview_type_display }}</td>
+            <td><span class="badge badge-{% if i.status == 'completed' %}success{% elif i.status == 'cancelled' %}danger{% else %}warning{% endif %}">{{ i.get_status_display }}</span></td>
+            <td><a href="{% url 'interview_detail' i.pk %}" class="btn btn-sm btn-outline">Details</a></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">No interviews scheduled. <a href="{% url 'schedule_interview' %}">Schedule one</a></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

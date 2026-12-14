@@ -1,0 +1,89 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}ATS Recruit AI{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+{% if user.is_authenticated %}
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <span>⚡</span> ATS Recruit<span>AI</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Overview</div>
+      <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+        <span class="icon">📊</span> Dashboard
+      </a>
+
+      <div class="nav-section">ATS Module</div>
+      <a href="{% url 'ats_checker' %}" class="nav-link {% if 'ats' in request.resolver_match.url_name %}active{% endif %}">
+        <span class="icon">📄</span> ATS Resume Checker
+      </a>
+
+      <div class="nav-section">Recruitment</div>
+      <a href="{% url 'create_job' %}" class="nav-link {% if request.resolver_match.url_name == 'create_job' %}active{% endif %}">
+        <span class="icon">➕</span> Create Job
+      </a>
+      <a href="{% url 'manage_jobs' %}" class="nav-link {% if 'job' in request.resolver_match.url_name %}active{% endif %}">
+        <span class="icon">💼</span> Manage Jobs
+      </a>
+      <a href="{% url 'upload_resume' %}" class="nav-link {% if request.resolver_match.url_name == 'upload_resume' %}active{% endif %}">
+        <span class="icon">📤</span> Upload Resumes
+      </a>
+      <a href="{% url 'candidate_list' %}" class="nav-link {% if request.resolver_match.url_name == 'candidate_list' %}active{% endif %}">
+        <span class="icon">👥</span> All Candidates
+      </a>
+      <a href="{% url 'shortlisted' %}" class="nav-link {% if request.resolver_match.url_name == 'shortlisted' %}active{% endif %}">
+        <span class="icon">⭐</span> Shortlisted
+      </a>
+
+      <div class="nav-section">Pipeline</div>
+      <a href="{% url 'interview_list' %}" class="nav-link {% if 'interview' in request.resolver_match.url_name %}active{% endif %}">
+        <span class="icon">🗓️</span> Interviews
+      </a>
+      <a href="{% url 'reports' %}" class="nav-link {% if request.resolver_match.url_name == 'reports' %}active{% endif %}">
+        <span class="icon">📈</span> Reports & Analytics
+      </a>
+
+      <div class="nav-section">Account</div>
+      <a href="{% url 'profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+        <span class="icon">👤</span> Profile
+      </a>
+      <a href="{% url 'logout' %}" class="nav-link">
+        <span class="icon">🚪</span> Logout
+      </a>
+    </nav>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+      <div style="display:flex;align-items:center;gap:1rem;">
+        <span style="font-size:.9rem;color:#718096;">{{ user.get_full_name|default:user.username }}</span>
+        <a href="{% url 'profile' %}" class="btn btn-outline btn-sm">Profile</a>
+      </div>
+    </header>
+    <div class="page-body">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% else %}
+  {% block public_content %}{% endblock %}
+{% endif %}
+{% block extra_js %}{% endblock %}
+</body>
+</html>

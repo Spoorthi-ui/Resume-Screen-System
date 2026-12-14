@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}AI Screening — {{ candidate.name }}{% endblock %}
+{% block page_title %}AI Screening Results{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    {{ candidate.name }}
+    <a href="{% url 'candidate_profile' candidate.pk %}" class="btn btn-sm btn-outline">Back to Profile</a>
+  </div>
+  <div class="card-body">
+    <div class="grid-2" style="margin-bottom:1.5rem;">
+      <div style="text-align:center;">
+        <div class="score-circle" style="margin:0 auto;border-color:#6b46c1;color:#6b46c1;font-size:1.8rem;">
+          {{ candidate.job_match_score|default:"—" }}
+        </div>
+        <div class="progress-ring-label">Job Match Score</div>
+      </div>
+      <div style="text-align:center;">
+        <div class="score-circle" style="margin:0 auto;border-color:{% if candidate.ats_score and candidate.ats_score >= 80 %}#38a169{% elif candidate.ats_score and candidate.ats_score >= 60 %}#d69e2e{% else %}#e53e3e{% endif %};color:{% if candidate.ats_score and candidate.ats_score >= 80 %}#38a169{% elif candidate.ats_score and candidate.ats_score >= 60 %}#d69e2e{% else %}#e53e3e{% endif %};">
+          {{ candidate.ats_score|default:"—" }}
+        </div>
+        <div class="progress-ring-label">ATS Compatibility (separate)</div>
+      </div>
+    </div>
+
+    {% if screening %}
+    <h4>Match Breakdown</h4>
+    <p>Semantic Similarity: <strong>{{ screening.semantic_similarity }}%</strong></p>
+    <div class="score-bar"><div class="score-bar-fill accent" style="width:{{ screening.semantic_similarity }}%"></div></div>
+    <p style="margin-top:.5rem;">Required Skills: <strong>{{ screening.required_skills_score }}%</strong></p>
+    <div class="score-bar"><div class="score-bar-fill success" style="width:{{ screening.required_skills_score }}%"></div></div>
+    <p style="margin-top:.5rem;">Preferred Skills: <strong>{{ screening.preferred_skills_score }}%</strong></p>
+    <div class="score-bar"><div class="score-bar-fill info" style="width:{{ screening.preferred_skills_score }}%"></div></div>
+    <p style="margin-top:.5rem;">Experience: <strong>{{ screening.experience_score }}%</strong></p>
+    <div class="score-bar"><div class="score-bar-fill warning" style="width:{{ screening.experience_score }}%"></div></div>
+    <p style="margin-top:.5rem;">Education: <strong>{{ screening.education_score }}%</strong></p>
+    <div class="score-bar"><div class="score-bar-fill" style="width:{{ screening.education_score }}%;background:#2c5282;"></div></div>
+
+    <div class="grid-2" style="margin-top:1.5rem;">
+      <div>
+        <h4>Strengths</h4>
+        <ul>{% for s in screening.strengths.splitlines %}<li>{{ s }}</li>{% empty %}<li>—</li>{% endfor %}</ul>
+      </div>
+      <div>
+        <h4>Areas for Review</h4>
+        <ul>{% for s in screening.areas_for_review.splitlines %}<li>{{ s }}</li>{% empty %}<li>—</li>{% endfor %}</ul>
+      </div>
+    </div>
+    <h4 style="margin-top:1rem;">AI Summary</h4>
+    <p>{{ screening.ai_summary }}</p>
+    {% if screening.matched_skills %}
+    <h4>Matched Skills</h4>
+    <div>{% for s in screening.matched_skills.split %}<span class="tag match">{{ s }}</span>{% endfor %}</div>
+    {% endif %}
+    {% if screening.missing_required_skills %}
+    <h4 style="margin-top:.75rem;">Missing Required Skills</h4>
+    <div>{% for s in screening.missing_required_skills.split %}<span class="tag missing">{{ s }}</span>{% endfor %}</div>
+    {% endif %}
+    {% else %}
+    <div class="empty-state">No job-match screening available. Associate the candidate with a job and run AI screening.</div>
+    {% endif %}
+
+    <div class="disclaimer" style="margin-top:1.25rem;">
+      ATS Score and Job Match Score are independent. A resume can be highly ATS-compatible but a poor match for a specific role (or vice versa).
+      AI recommendations assist recruiters; they do not make hiring decisions.
+    </div>
+  </div>
+</div>
+{% endblock %}

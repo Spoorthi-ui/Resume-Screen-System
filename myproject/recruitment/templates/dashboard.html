@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Recruiter Dashboard{% endblock %}
+{% block content %}
+<div class="stat-grid">
+  <div class="stat-card"><div class="label">Total Jobs</div><div class="value">{{ stats.total_jobs }}</div></div>
+  <div class="stat-card"><div class="label">Active Openings</div><div class="value accent">{{ stats.active_jobs }}</div></div>
+  <div class="stat-card"><div class="label">Total Candidates</div><div class="value">{{ stats.total_candidates }}</div></div>
+  <div class="stat-card"><div class="label">Resumes Uploaded</div><div class="value">{{ stats.total_resumes }}</div></div>
+  <div class="stat-card"><div class="label">Screened</div><div class="value info">{{ stats.screened }}</div></div>
+  <div class="stat-card"><div class="label">Shortlisted</div><div class="value success">{{ stats.shortlisted }}</div></div>
+  <div class="stat-card"><div class="label">Interviews</div><div class="value warning">{{ stats.interview }}</div></div>
+  <div class="stat-card"><div class="label">Selected</div><div class="value success">{{ stats.selected }}</div></div>
+  <div class="stat-card"><div class="label">Rejected</div><div class="value danger">{{ stats.rejected }}</div></div>
+  <div class="stat-card"><div class="label">Awaiting Review</div><div class="value">{{ stats.awaiting }}</div></div>
+</div>
+
+<div class="actions-row" style="margin-bottom:1.5rem;">
+  <a href="{% url 'create_job' %}" class="btn btn-primary">+ Create Job</a>
+  <a href="{% url 'upload_resume' %}" class="btn btn-secondary">Upload Resumes</a>
+  <a href="{% url 'ats_checker' %}" class="btn btn-outline">ATS Checker</a>
+  <a href="{% url 'reports' %}" class="btn btn-outline">View Reports</a>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">Recent Candidates</div>
+    <div class="card-body" style="padding:0;">
+      {% if recent_candidates %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Name</th><th>Job</th><th>Match</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for c in recent_candidates %}
+            <tr>
+              <td><a href="{% url 'candidate_profile' c.pk %}">{{ c.name }}</a></td>
+              <td>{{ c.job.title|default:"—" }}</td>
+              <td>{% if c.job_match_score %}{{ c.job_match_score }}%{% else %}—{% endif %}</td>
+              <td><span class="badge badge-{{ c.get_status_display_class }}">{{ c.get_status_display }}</span></td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">No candidates yet. <a href="{% url 'upload_resume' %}">Upload resumes</a></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Recent Jobs</div>
+    <div class="card-body" style="padding:0;">
+      {% if recent_jobs %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Title</th><th>Status</th><th>Posted</th></tr></thead>
+          <tbody>
+          {% for j in recent_jobs %}
+            <tr>
+              <td><a href="{% url 'job_detail' j.pk %}">{{ j.title }}</a></td>
+              <td><span class="badge badge-{% if j.status == 'active' %}success{% else %}secondary{% endif %}">{{ j.get_status_display }}</span></td>
+              <td>{{ j.created_at|date:"M d" }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">No jobs yet. <a href="{% url 'create_job' %}">Create one</a></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-top:1.25rem;">
+  <div class="card">
+    <div class="card-header">Match Score Distribution</div>
+    <div class="card-body">
+      <p>Strong (≥80): <strong>{{ score_buckets.strong }}</strong></p>
+      <div class="score-bar"><div class="score-bar-fill success" style="width:{% widthratio score_buckets.strong stats.total_candidates 100 %}%"></div></div>
+      <p style="margin-top:.75rem;">Moderate (60–79): <strong>{{ score_buckets.moderate }}</strong></p>
+      <div class="score-bar"><div class="score-bar-fill warning" style="width:{% widthratio score_buckets.moderate stats.total_candidates 100 %}%"></div></div>
+      <p style="margin-top:.75rem;">Low (&lt;60): <strong>{{ score_buckets.low }}</strong></p>
+      <div class="score-bar"><div class="score-bar-fill danger" style="width:{% widthratio score_buckets.low stats.total_candidates 100 %}%"></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">Pipeline Overview</div>
+    <div class="card-body">
+      {% for s in status_dist %}
+      <p style="display:flex;justify-content:space-between;">
+        <span>{{ s.status|title }}</span>
+        <strong>{{ s.count }}</strong>
+      </p>
+      {% empty %}
+      <p class="empty-state">No data yet</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

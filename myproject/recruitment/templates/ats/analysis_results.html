@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}ATS Analysis Results{% endblock %}
+{% block page_title %}ATS Analysis — {{ check.filename }}{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    {{ check.filename }}
+    <span class="badge badge-{% if check.overall_score >= 80 %}success{% elif check.overall_score >= 60 %}warning{% else %}danger{% endif %}">
+      {{ check.overall_score }}/100
+    </span>
+  </div>
+  <div class="card-body">
+    <div class="grid-3" style="margin-bottom:1.5rem;">
+      <div style="text-align:center;">
+        <div class="score-circle" style="margin:0 auto;border-color:{% if check.overall_score >= 80 %}#38a169{% elif check.overall_score >= 60 %}#d69e2e{% else %}#e53e3e{% endif %};color:{% if check.overall_score >= 80 %}#38a169{% elif check.overall_score >= 60 %}#d69e2e{% else %}#e53e3e{% endif %};">
+          {{ check.overall_score }}
+        </div>
+        <div class="progress-ring-label">ATS Compatibility</div>
+      </div>
+      {% if check.job_match_score %}
+      <div style="text-align:center;">
+        <div class="score-circle" style="margin:0 auto;border-color:#6b46c1;color:#6b46c1;">{{ check.job_match_score }}</div>
+        <div class="progress-ring-label">Job Match</div>
+      </div>
+      {% endif %}
+      <div>
+        <p><strong>Name:</strong> {{ check.extracted_name|default:"Not Available" }}</p>
+        <p><strong>Email:</strong> {{ check.extracted_email|default:"Not Available" }}</p>
+        <p><strong>Phone:</strong> {{ check.extracted_phone|default:"Not Available" }}</p>
+        <p><strong>Analyzed:</strong> {{ check.created_at }}</p>
+      </div>
+    </div>
+
+    <h4>Category Scores</h4>
+    <p>Structure: {{ check.structure_score }} · Sections: {{ check.section_score }} · Readability: {{ check.readability_score }} · Contact: {{ check.contact_score }} · Keywords: {{ check.keyword_score }}</p>
+
+    {% if analysis.strengths %}
+    <h4 style="margin-top:1rem;">Strengths</h4>
+    <ul>{% for s in analysis.strengths %}<li>{{ s }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if analysis.improvements %}
+    <h4>Areas to Improve</h4>
+    <ul>{% for s in analysis.improvements %}<li>{{ s }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if analysis.recommendations %}
+    <h4>Recommendations</h4>
+    <ul>{% for r in analysis.recommendations %}<li>{{ r }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if analysis.keywords_found %}
+    <h4>Detected Keywords</h4>
+    <div>{% for k in analysis.keywords_found %}<span class="tag">{{ k }}</span>{% endfor %}</div>
+    {% endif %}
+    <div class="disclaimer" style="margin-top:1rem;">
+      This is an estimated ATS compatibility assessment. Different systems parse resumes differently.
+    </div>
+    <a href="{% url 'ats_checker' %}" class="btn btn-outline" style="margin-top:1rem;">← Check Another Resume</a>
+  </div>
+</div>
+{% endblock %}
