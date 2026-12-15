@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Screening history{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Screening History</h1><p>Every analysed resume, with date and time.</p></div>
+  <a class="btn btn-ghost" href="{% url 'screening:export_csv' %}?{{ qs }}">⬇ Export CSV</a></div>
+<form class="filters" method="get">
+  <input class="grow" type="search" name="q" value="{{ q }}" placeholder="Search name, email or file name…">
+  <select name="role"><option value="">All job roles</option>{% for r in roles %}<option value="{{ r }}" {% if r == role %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+  <select name="match"><option value="">Any result</option>{% for k, l in matches %}<option value="{{ k }}" {% if k == match %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <select name="status"><option value="">Any status</option>{% for k, l in statuses %}<option value="{{ k }}" {% if k == status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <button class="btn btn-primary" type="submit">Filter</button><a class="btn btn-ghost" href="{% url 'screening:history' %}">Reset</a>
+</form>
+<section class="card">
+{% if page.object_list %}
+<div class="table-wrap"><table>
+  <thead><tr><th>Date &amp; time</th><th>Candidate</th><th>Role</th><th>ATS</th><th>Match</th><th>Result</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for s in page %}<tr>
+    <td>{{ s.created_at|date:"d M Y, H:i" }}</td>
+    <td><a href="{% url 'screening:candidate_detail' s.candidate.pk %}">{{ s.candidate.display_name }}</a>{% if s.is_sample %} <span class="badge b-sample">sample</span>{% endif %}<br><small class="muted">{{ s.candidate.email }}</small></td>
+    <td>{{ s.job_role }}</td>
+    <td>{% include "screening/_score.html" with score=s.ats_score %}</td>
+    <td>{% include "screening/_score.html" with score=s.match_score %}</td>
+    <td><span class="badge b-{{ s.match_status }}">{{ s.get_match_status_display }}</span></td>
+    <td><span class="badge b-{{ s.candidate.status }}">{{ s.candidate.get_status_display }}</span></td>
+    <td class="actions"><a class="btn btn-ghost btn-sm" href="{% url 'screening:result' s.pk %}">View</a>
+      {% if s.resume_file %}<a class="btn btn-ghost btn-sm" href="{% url 'screening:resume_download' s.pk %}">⬇</a>{% endif %}
+      <a class="btn-link-danger" href="{% url 'screening:screening_delete' s.pk %}">Delete</a></td></tr>{% endfor %}
+</tbody></table></div>
+{% include "partials/pagination.html" %}
+{% else %}<p class="muted empty">No screening records found.</p>{% endif %}
+</section>
+{% endblock %}

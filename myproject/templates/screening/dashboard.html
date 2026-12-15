@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Dashboard</h1><p>Hello, {{ request.user.get_full_name|default:request.user.username }} — here is your recruitment screening overview.</p></div>
+  <a class="btn btn-primary" href="{% url 'screening:screen' %}">+ Screen a resume</a>
+</div>
+<div class="stats">
+  <div class="stat"><span>Resumes screened</span><strong>{{ total }}</strong></div>
+  <div class="stat green"><span>Matching</span><strong>{{ matching }}</strong></div>
+  <div class="stat amber"><span>Partially matching</span><strong>{{ partial }}</strong></div>
+  <div class="stat red"><span>Not matching</span><strong>{{ not_matching }}</strong></div>
+  <div class="stat navy"><span>Job roles available</span><strong>{{ predefined_roles|add:jobs_count }}</strong>
+    <small class="muted">{{ predefined_roles }} predefined + {{ jobs_count }} custom</small></div>
+</div>
+<div class="grid-2">
+  <section class="card"><h2>Screening outcome</h2>
+    <div id="outcome-chart" class="chart" data-chart="outcome-data" data-type="donut"></div>
+    {{ chart|json_script:"outcome-data" }}
+  </section>
+  <section class="card"><h2>Your job openings</h2>
+    {% if recent_jobs %}<ul class="timeline">{% for j in recent_jobs %}
+      <li><span><strong>{{ j.title }}</strong><br><small class="muted">{{ j.location|default:"Location not set" }}</small></span>
+      <a href="{% url 'screening:job_update' j.pk %}">Edit</a></li>{% endfor %}</ul>
+    {% else %}<p class="muted">No custom job openings yet.</p>{% endif %}
+    <a class="btn btn-ghost btn-sm" href="{% url 'screening:job_create' %}">+ Add job</a>
+  </section>
+</div>
+<section class="card"><h2>Recent screening activity</h2>
+  {% if recent %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Candidate</th><th>Role</th><th>ATS</th><th>Match</th><th>Result</th><th>When</th></tr></thead><tbody>
+    {% for s in recent %}<tr>
+      <td><a href="{% url 'screening:result' s.pk %}">{{ s.candidate.display_name }}</a>{% if s.is_sample %} <span class="badge b-sample">sample</span>{% endif %}</td>
+      <td>{{ s.job_role }}</td>
+      <td>{% include "screening/_score.html" with score=s.ats_score %}</td>
+      <td>{% include "screening/_score.html" with score=s.match_score %}</td>
+      <td><span class="badge b-{{ s.match_status }}">{{ s.get_match_status_display }}</span></td>
+      <td>{{ s.created_at|date:"d M Y, H:i" }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<p class="muted empty">Nothing screened yet. <a href="{% url 'screening:screen' %}">Screen your first resume</a>.</p>{% endif %}
+</section>
+{% endblock %}

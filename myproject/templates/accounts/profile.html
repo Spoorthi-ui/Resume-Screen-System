@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Profile</h1></div>
+<div class="grid-2">
+  <section class="card"><h2>Account details</h2>
+    <form method="post" novalidate>{% csrf_token %}
+      <div class="field"><label>Username</label><input value="{{ request.user.username }}" disabled></div>
+      {% include "partials/form_fields.html" %}
+      <button class="btn btn-primary" type="submit">Save changes</button>
+      <a class="btn btn-ghost" href="{% url 'accounts:password_change' %}">Change password</a>
+    </form>
+  </section>
+  <section class="card"><h2>Your activity</h2>
+    <div class="mini-stats">
+      <div><strong>{{ stats.screenings }}</strong><span>Resumes screened</span></div>
+      <div><strong>{{ stats.candidates }}</strong><span>Candidates</span></div>
+      <div><strong>{{ stats.jobs }}</strong><span>Job openings</span></div>
+    </div>
+    <p class="muted">Member since {{ request.user.date_joined|date:"d M Y" }}.</p>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Screen a resume{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Screen a Resume</h1><p>Upload a PDF or DOCX resume and compare it with a job.</p></div></div>
+<form method="post" enctype="multipart/form-data" novalidate class="grid-2">{% csrf_token %}
+  <section class="card"><h2>1. Resume</h2>
+    <div class="field{% if form.resume.errors %} has-error{% endif %}">
+      <div class="dropzone">{{ form.resume }}<span id="file-name"></span>
+        <small class="help">PDF or DOCX · max 5 MB · text-based (not scanned images)</small></div>
+      {% for e in form.resume.errors %}<small class="err">{{ e }}</small>{% endfor %}
+    </div>
+    <div class="notice ai">Resumes are stored privately and are visible only to your account.</div>
+  </section>
+
+  <section class="card"><h2>2. Job to match against</h2>
+    {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="field{% if form.job.errors %} has-error{% endif %}">
+      <label for="{{ form.job.id_for_label }}">{{ form.job.label }}</label>{{ form.job }}
+      <small class="help">{{ form.job.help_text }}{% if not jobs %} You have no saved jobs yet — <a href="{% url 'screening:job_create' %}">create one</a>.{% endif %}</small>
+      {% for e in form.job.errors %}<small class="err">{{ e }}</small>{% endfor %}
+    </div>
+    <div class="field{% if form.job_role.errors %} has-error{% endif %}">
+      <label for="{{ form.job_role.id_for_label }}">{{ form.job_role.label }}</label>{{ form.job_role }}
+      <small class="help">Used when no saved job is chosen.</small>
+      {% for e in form.job_role.errors %}<small class="err">{{ e }}</small>{% endfor %}
+    </div>
+    <div class="field{% if form.job_description.errors %} has-error{% endif %}">
+      <label for="{{ form.job_description.id_for_label }}">{{ form.job_description.label }}</label>{{ form.job_description }}
+      <small class="help">{{ form.job_description.help_text }}</small>
+      {% for e in form.job_description.errors %}<small class="err">{{ e }}</small>{% endfor %}
+    </div>
+    <button class="btn btn-primary block" type="submit">Analyse resume</button>
+  </section>
+</form>
+{% endblock %}

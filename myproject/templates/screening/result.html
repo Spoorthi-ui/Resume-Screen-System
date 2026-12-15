@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Analysis · {{ candidate.display_name }}{% endblock %}
+{% block content %}
+<div class="card hero">
+  <div>
+    <h1>{{ candidate.display_name }} {% if s.is_sample %}<span class="badge b-sample">sample data</span>{% endif %}</h1>
+    <div class="meta">Screened for <strong>{{ s.job_role }}</strong> · {{ s.created_at|date:"d M Y, H:i" }}
+      {% if s.original_filename %}· {{ s.original_filename }}{% endif %}</div>
+    <p style="margin:.7rem 0 0"><span class="badge b-{{ s.match_status }}" style="font-size:.9rem">{{ s.get_match_status_display }}</span>
+      <span class="badge b-{{ candidate.status }}">{{ candidate.get_status_display }}</span></p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{% url 'screening:candidate_detail' candidate.pk %}">Candidate profile</a>
+    {% if s.resume_file %}<a class="btn btn-ghost" href="{% url 'screening:resume_download' s.pk %}">⬇ Download resume</a>{% endif %}
+    <a class="btn btn-ghost" href="{% url 'screening:history' %}">History</a>
+  </div>
+</div>
+
+<div class="rings">
+  <section class="card ring-card"><h2>Job match score</h2>
+    <div class="ring {% if s.match_score >= 70 %}good{% elif s.match_score >= 40 %}mid{% else %}low{% endif %}" style="--p:{{ s.match_score }}"><span>{{ s.match_score }}</span></div>
+    <small class="muted">out of 100 · Matching ≥ {{ match.thresholds.matching }}, Partial ≥ {{ match.thresholds.partial }}</small>
+  </section>
+  <section class="card ring-card"><h2>ATS compatibility</h2>
+    <div class="ring {% if s.ats_score >= 70 %}good{% elif s.ats_score >= 40 %}mid{% else %}low{% endif %}" style="--p:{{ s.ats_score }}"><span>{{ s.ats_score }}</span></div>
+    <small class="muted">out of 100 · estimate</small>
+  </section>
+  <section class="card"><h2>How this was analysed</h2>
+    {% if s.used_ai %}<span class="badge b-ai">AI-assisted</span>{% else %}<span class="badge b-kw">Keyword-based</span>{% endif %}
+    <p style="font-size:.88rem">{{ match.method_label }}</p>
+    <p class="muted" style="font-size:.82rem">Skills were taken from: {{ match.skills_source }}. ATS checks are always rule-based (not AI).</p>
+  </section>
+</div>
+
+<div class="grid-2">
+  <section class="card"><h2>Extracted candidate information</h2>
+    <dl class="kv">
+      <dt>Name</dt><dd>{{ parsed.name|default:"Not detected" }}</dd>
+      <dt>Email</dt><dd>{{ parsed.email|default:"Not detected" }}</dd>
+      <dt>Phone</dt><dd>{{ parsed.phone|default:"Not detected" }}</dd>
+      <dt>Education</dt><dd>{% if parsed.education %}{{ parsed.education|join:", " }}{% else %}Not detected{% endif %}</dd>
+      <dt>Experience</dt><dd>{% if parsed.experience_years != None %}≈ {{ parsed.experience_years }} year(s){% else %}Not stated / not detected{% endif %}</dd>
+      <dt>Sections found</dt><dd>{{ parsed.sections_found|join:", "|default:"None detected" }}</dd>
+    </dl>
+    <h3>Skills detected ({{ parsed.skills|length }})</h3>
+    <div class="chips">{% for sk in parsed.skills %}<span class="chip neutral">{{ sk }}</span>{% empty %}<span class="muted">None recognised</span>{% endfor %}</div>
+    {% if parsed.certifications %}<h3>Certifications</h3><ul class="checklist">{% for x in parsed.certifications|slice:":6" %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+    {% if parsed.projects %}<h3>Projects</h3><ul class="checklist">{% for x in parsed.projects|slice:":6" %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+    {% if parsed.experience_lines %}<h3>Work experience (extract)</h3><ul class="checklist">{% for x in parsed.experience_lines|slice:":6" %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+  </section>
+
+  <section class="card"><h2>Job match details</h2>
+    <h3>Required skills — matched ({{ match.required_matched|length }}/{{ match.required_skills|length }})</h3>
+    <div class="chips">{% for sk in match.required_matched %}<span class="chip ok">✔ {{ sk }}</span>{% empty %}<span class="muted">None</span>{% endfor %}</div>
+    <h3>Required skills — missing</h3>
+    <div class="chips">{% for sk in match.required_missing %}<span class="chip miss">✘ {{ sk }}</span>{% empty %}<span class="muted">Nothing missing 🎉</span>{% endfor %}</div>
+    {% if match.preferred_skills %}
+    <h3>Preferred skills</h3>
+    <div class="chips">{% for sk in match.preferred_matched %}<span class="chip ok">✔ {{ sk }}</span>{% endfor %}{% for sk in match.preferred_missing %}<span class="chip pref">+ {{ sk }}</span>{% endfor %}</div>{% endif %}
+    {% if match.qualifications %}<h3>Relevant qualifications</h3><ul class="checklist good">{% for q in match.qualifications %}<li>{{ q }}</li>{% endfor %}</ul>{% endif %}
+    <h3>Score breakdown</h3>
+    {% for b in match.breakdown %}{% if b.percent != None %}
+    <div class="breakdown-row"><span>{{ b.label }} <small class="muted">({{ b.weight }}%)</small></span>
+      <div class="bar {% if b.percent >= 70 %}good{% elif b.percent >= 40 %}mid{% else %}low{% endif %}"><span style="width:{{ b.percent }}%"></span></div><b>{{ b.percent }}%</b><small>{{ b.note }}</small></div>
+    {% endif %}{% endfor %}
+  </section>
+</div>
+
+<div class="grid-2">
+  <section class="card"><h2>Resume strengths</h2>
+    <ul class="checklist good">{% for x in ats.strengths %}<li>{{ x }}</li>{% empty %}<li>No notable strengths detected.</li>{% endfor %}</ul>
+    <h3>Identified issues</h3>
+    <ul class="checklist bad">{% for x in ats.issues %}<li>{{ x }}</li>{% empty %}<li>No major issues detected.</li>{% endfor %}</ul>
+    {% if ats.missing_sections %}<h3>Missing sections</h3><div class="chips">{% for m in ats.missing_sections %}<span class="chip miss">{{ m }}</span>{% endfor %}</div>{% endif %}
+  </section>
+  <section class="card"><h2>Improvement suggestions</h2>
+    <ul class="checklist tip">{% for x in ats.suggestions %}<li>{{ x }}</li>{% endfor %}{% for x in match.improvements %}<li>{{ x }}</li>{% endfor %}
+      {% if not ats.suggestions and not match.improvements %}<li>No suggestions — this resume looks solid for this role.</li>{% endif %}</ul>
+    <h3>ATS score breakdown</h3>
+    {% for b in ats.breakdown %}
+    <div class="breakdown-row"><span>{{ b.label }}</span>
+      <div class="bar"><span style="width:{% widthratio b.points b.max 100 %}%"></span></div><b>{{ b.points|floatformat:"0" }}/{{ b.max }}</b></div>
+    {% endfor %}
+    <div class="notice" style="margin-top:1rem">{{ disclaimer }}</div>
+  </section>
+</div>
+{% endblock %}

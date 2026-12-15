@@ -1,0 +1,12 @@
+{% load static %}<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Smart ATS{% endblock %} · Smart ATS</title>
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head><body class="plain">
+<main class="plain-wrap">
+  <div class="brand brand-top"><span class="logo">A</span> Smart ATS</div>
+  {% include "partials/messages.html" %}
+  {% block content %}{% endblock %}
+</main>
+</body></html>

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ candidate.display_name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ candidate.display_name }}</h1>
+  <p>Added {{ candidate.created_at|date:"d M Y, H:i" }} · <span class="badge b-{{ candidate.status }}">{{ candidate.get_status_display }}</span></p></div>
+  <a class="btn btn-ghost" href="{% url 'screening:candidate_list' %}">← All candidates</a></div>
+<div class="grid-2">
+  <section class="card"><h2>Profile, status &amp; notes</h2>
+    <form method="post" novalidate>{% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      <button class="btn btn-primary" type="submit">Save</button>
+      <a class="btn-link-danger" style="margin-left:1rem" href="{% url 'screening:candidate_delete' candidate.pk %}">Delete candidate</a>
+    </form>
+  </section>
+  <section class="card"><h2>Screening history ({{ screenings|length }})</h2>
+    {% if screenings %}<ul class="timeline">{% for s in screenings %}
+      <li><span><a href="{% url 'screening:result' s.pk %}"><strong>{{ s.job_role }}</strong></a>{% if s.is_sample %} <span class="badge b-sample">sample</span>{% endif %}<br>
+        <small class="muted">{{ s.created_at|date:"d M Y, H:i" }}</small></span>
+        <span>Match <b>{{ s.match_score }}</b> · ATS <b>{{ s.ats_score }}</b> <span class="badge b-{{ s.match_status }}">{{ s.get_match_status_display }}</span></span></li>
+    {% endfor %}</ul>
+    {% else %}<p class="muted">No screenings recorded.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Candidates{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Candidates</h1><p>Search, filter and sort everyone you have screened.</p></div>
+  <a class="btn btn-primary" href="{% url 'screening:screen' %}">+ Screen a resume</a></div>
+<form class="filters" method="get">
+  <input class="grow" type="search" name="q" value="{{ q }}" placeholder="Search by name or email…">
+  <select name="role"><option value="">All job roles</option>{% for r in roles %}<option value="{{ r }}" {% if r == role %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+  <select name="status"><option value="">All statuses</option>{% for k, l in statuses %}<option value="{{ k }}" {% if k == status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <select name="sort">{% for k, l in sorts %}<option value="{{ k }}" {% if k == sort %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <button class="btn btn-primary" type="submit">Apply</button><a class="btn btn-ghost" href="{% url 'screening:candidate_list' %}">Reset</a>
+</form>
+<section class="card">
+{% if page.object_list %}
+<div class="table-wrap"><table>
+  <thead><tr><th>Candidate</th><th>Latest role</th><th>Match</th><th>ATS</th><th>Result</th><th>Status</th><th>Screenings</th><th></th></tr></thead><tbody>
+  {% for c in page %}<tr>
+    <td><a href="{% url 'screening:candidate_detail' c.pk %}"><strong>{{ c.display_name }}</strong></a><br><small class="muted">{{ c.email|default:"No email detected" }}</small></td>
+    <td>{{ c.latest_role|default:"—" }}</td>
+    <td>{% if c.latest_match != None %}{% include "screening/_score.html" with score=c.latest_match %}{% else %}—{% endif %}</td>
+    <td>{% if c.latest_ats != None %}{% include "screening/_score.html" with score=c.latest_ats %}{% else %}—{% endif %}</td>
+    <td>{% if c.latest_result %}<span class="badge b-{{ c.latest_result }}">{% if c.latest_result == 'matching' %}Matching{% elif c.latest_result == 'partial' %}Partial{% else %}Not matching{% endif %}</span>{% endif %}</td>
+    <td><span class="badge b-{{ c.status }}">{{ c.get_status_display }}</span></td>
+    <td>{{ c.screening_count }}</td>
+    <td><a class="btn btn-ghost btn-sm" href="{% url 'screening:candidate_detail' c.pk %}">Open</a></td></tr>{% endfor %}
+</tbody></table></div>
+{% include "partials/pagination.html" %}
+{% else %}<p class="muted empty">No candidates found.</p>{% endif %}
+</section>
+{% endblock %}

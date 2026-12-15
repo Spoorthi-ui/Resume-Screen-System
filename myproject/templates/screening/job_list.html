@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Manage jobs{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Manage Jobs</h1><p>Create reusable job openings to screen candidates against.</p></div>
+  <a class="btn btn-primary" href="{% url 'screening:job_create' %}">+ New job</a></div>
+<form class="filters" method="get"><input class="grow" type="search" name="q" value="{{ q }}" placeholder="Search title, location or skill…">
+  <button class="btn btn-ghost" type="submit">Search</button>{% if q %}<a class="btn btn-ghost" href="{% url 'screening:job_list' %}">Clear</a>{% endif %}</form>
+<section class="card">
+{% if page.object_list %}
+<div class="table-wrap"><table>
+  <thead><tr><th>Title</th><th>Location</th><th>Required skills</th><th>Experience</th><th>Screened</th><th></th></tr></thead><tbody>
+  {% for j in page %}<tr>
+    <td><strong>{{ j.title }}</strong><br><small class="muted">{{ j.education_required|default:"Any education" }}</small></td>
+    <td>{{ j.location|default:"—" }}</td>
+    <td><div class="chips">{% for s in j.required_list|slice:":5" %}<span class="chip neutral">{{ s }}</span>{% empty %}<span class="muted">—</span>{% endfor %}</div></td>
+    <td>{{ j.min_experience_years }}+ yrs</td><td>{{ j.screened }}</td>
+    <td class="actions"><a class="btn btn-ghost btn-sm" href="{% url 'screening:job_update' j.pk %}">Edit</a>
+      <a class="btn-link-danger" href="{% url 'screening:job_delete' j.pk %}">Delete</a></td></tr>{% endfor %}
+</tbody></table></div>
+{% include "partials/pagination.html" %}
+{% else %}<p class="muted empty">{% if q %}No jobs match your search.{% else %}No jobs yet. Create one, or screen using a predefined role.{% endif %}</p>{% endif %}
+</section>
+{% endblock %}

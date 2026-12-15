@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Reports &amp; Analytics</h1><p>Calculated live from your screening records.</p></div>
+  <a class="btn btn-ghost" href="{% url 'screening:export_csv' %}">⬇ Export CSV</a></div>
+<div class="stats">
+  <div class="stat"><span>Total screenings</span><strong>{{ total }}</strong></div>
+  <div class="stat navy"><span>Candidates</span><strong>{{ candidates_count }}</strong></div>
+  <div class="stat green"><span>Average match score</span><strong>{{ avg_match }}</strong></div>
+  <div class="stat amber"><span>Average ATS score</span><strong>{{ avg_ats }}</strong></div>
+</div>
+{% if total %}
+<div class="grid-2">
+  <section class="card"><h2>Candidate status distribution</h2><div id="status-chart" class="chart" data-chart="status-data" data-type="donut"></div></section>
+  <section class="card"><h2>ATS score distribution</h2><div id="ats-chart" class="chart" data-chart="ats-data" data-type="bars"></div></section>
+</div>
+<div class="grid-2">
+  <section class="card"><h2>Matching candidates by job role</h2><div id="role-chart" class="chart" data-chart="role-data" data-type="bars"></div></section>
+  <section class="card"><h2>Average job-match score by role</h2><div id="avg-chart" class="chart" data-chart="avg-data" data-type="bars"></div></section>
+</div>
+<section class="card"><h2>Job role comparison</h2>
+  <div class="table-wrap"><table><thead><tr><th>Job role</th><th>Screened</th><th>Matching</th><th>Average match score</th></tr></thead><tbody>
+  {% for r in role_rows %}<tr><td>{{ r.role }}</td><td>{{ r.total }}</td><td>{{ r.matching }}</td><td>{% include "screening/_score.html" with score=r.avg_match %}</td></tr>{% endfor %}
+  </tbody></table></div></section>
+{{ chart_data.status|json_script:"status-data" }}
+{{ chart_data.ats|json_script:"ats-data" }}
+{{ chart_data.roles|json_script:"role-data" }}
+{{ chart_data.avg|json_script:"avg-data" }}
+{% else %}<section class="card"><p class="muted empty">No data yet — screen some resumes to see analytics.</p></section>{% endif %}
+{% endblock %}

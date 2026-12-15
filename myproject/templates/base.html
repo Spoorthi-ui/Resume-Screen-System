@@ -1,0 +1,38 @@
+{% load static %}<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Smart ATS{% endblock %} · Smart ATS</title>
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+{% with url=request.resolver_match.url_name %}
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<header class="topbar">
+  <label for="nav-toggle" class="burger" aria-label="Toggle menu">☰</label>
+  <div class="brand"><span class="logo">A</span> Smart ATS</div>
+</header>
+<aside class="sidebar">
+  <div class="brand"><span class="logo">A</span> Smart ATS<small>HR Recruitment</small></div>
+  <nav>
+    <a href="{% url 'screening:dashboard' %}" class="{% if url == 'dashboard' %}active{% endif %}">▦ Dashboard</a>
+    <a href="{% url 'screening:screen' %}" class="{% if url == 'screen' or url == 'result' %}active{% endif %}">⬆ Screen a Resume</a>
+    <a href="{% url 'screening:job_list' %}" class="{% if 'job' in url %}active{% endif %}">💼 Manage Jobs</a>
+    <a href="{% url 'screening:candidate_list' %}" class="{% if 'candidate' in url %}active{% endif %}">👥 Candidates</a>
+    <a href="{% url 'screening:history' %}" class="{% if url == 'history' or url == 'screening_delete' %}active{% endif %}">🕘 Screening History</a>
+    <a href="{% url 'screening:reports' %}" class="{% if url == 'reports' %}active{% endif %}">📊 Reports</a>
+    <a href="{% url 'accounts:profile' %}" class="{% if url == 'profile' or url == 'password_change' %}active{% endif %}">👤 Profile</a>
+  </nav>
+  <form method="post" action="{% url 'accounts:logout' %}" class="logout-form">{% csrf_token %}
+    <button type="submit" class="nav-logout">⎋ Logout</button>
+  </form>
+  <div class="who">Signed in as<br><strong>{{ request.user.get_full_name|default:request.user.username }}</strong></div>
+</aside>
+<label for="nav-toggle" class="scrim"></label>
+{% endwith %}
+<main class="content">
+  {% include "partials/messages.html" %}
+  {% block content %}{% endblock %}
+</main>
+<script src="{% static 'js/app.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body></html>

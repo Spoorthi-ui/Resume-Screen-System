@@ -1,0 +1,13 @@
+{% extends "base_plain.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <h1>Welcome back</h1><p class="muted">Log in to your HR recruitment dashboard.</p>
+  <form method="post" novalidate>{% csrf_token %}
+    {% include "partials/form_fields.html" %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn btn-primary block" type="submit">Log in</button>
+  </form>
+  <p class="muted center">New recruiter? <a href="{% url 'accounts:register' %}">Create an account</a></p>
+</div>
+{% endblock %}
